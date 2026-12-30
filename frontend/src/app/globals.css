@@ -1,0 +1,318 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-heading);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-gold: var(--gold);
+  --color-teal: var(--teal);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+html,
+body {
+  height: 100%;
+  overflow-x: hidden;
+}
+
+:root {
+  --radius: 0.75rem;
+  /* Warm Cream / Celadon-washed light theme */
+  --background: #f9f3e6;
+  --foreground: #2b1d1b;
+  --card: #fdf9f0;
+  --card-foreground: #2b1d1b;
+  --popover: #fdf9f0;
+  --popover-foreground: #2b1d1b;
+  /* Lacquer Crimson */
+  --primary: #b8323b;
+  --primary-foreground: #fdf8ef;
+  /* Soft Mint / Celadon */
+  --secondary: #e2eeea;
+  --secondary-foreground: #145350;
+  --muted: #efe8d8;
+  --muted-foreground: #6b5a55;
+  /* Deep Teal & Antique Gold accents */
+  --teal: #177873;
+  --gold: #d49d42;
+  --accent: #dcebe7;
+  --accent-foreground: #145350;
+  --destructive: #a6261d;
+  --border: #d9cebc;
+  --input: #d9cebc;
+  --ring: #b8323b;
+
+  --glass-bg: rgba(253, 249, 240, 0.72);
+  --glass-border: rgba(217, 206, 188, 0.82);
+  --petal: #ef9c99;
+
+  /* Semantic UI / v2 theme tokens (light) */
+  --shell-rail-bg: var(--glass-bg);
+  --shell-rail-border: var(--glass-border);
+  --shell-topbar-bg: rgba(253, 249, 240, 0.84);
+  --shell-topbar-border: var(--glass-border);
+  --banner-surface: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--primary) 16%, var(--card)) 0%,
+    color-mix(in srgb, var(--gold) 8%, var(--card)) 68%,
+    color-mix(in srgb, var(--primary) 12%, var(--card)) 100%
+  );
+  --banner-border: color-mix(in srgb, var(--gold) 55%, var(--glass-border));
+  --banner-rail-line: color-mix(in srgb, var(--gold) 52%, transparent);
+  --banner-tail-cutout: var(--background);
+  --banner-tail-stroke: var(--gold);
+  --brand-sign-shadow: 0 4px 14px rgba(43, 29, 27, 0.22);
+
+  /* Tree illustration tokens */
+  --bark-start: #4a2520;
+  --bark-mid: #63332b;
+  --bark-end: #7d453b;
+  --bark-ridge: rgba(43, 20, 17, 0.35);
+  --leaf-1: #1b817c;
+  --leaf-2: #126662;
+  --leaf-3: #8ec4b9;
+  --blossom-main: #f1a6a2;
+  --blossom-soft: #e68c8c;
+  --blossom-bright: #fbe6c8;
+  --blossom-center: #b8323b;
+  --canopy-mist: rgba(212, 157, 66, 0.22);
+}
+
+.dark {
+  /* Layered Sumi-e charcoal with warm ivory ink */
+  --background: #101317;
+  --foreground: #f3ece0;
+  --card: #171c23;
+  --card-foreground: #f3ece0;
+  --popover: #1b222b;
+  --popover-foreground: #f3ece0;
+
+  /* Restrained lacquer crimson */
+  --primary: #933037;
+  --primary-foreground: #f7f0e4;
+
+  /* Elevated charcoal for secondary controls & chips */
+  --secondary: #202731;
+  --secondary-foreground: #e2e7ed;
+
+  --muted: #1c222b;
+  --muted-foreground: #b2aaa0;
+
+  --teal: #42aba3;
+  --gold: #d8aa52;
+  --accent: #242d38;
+  --accent-foreground: #f3ece0;
+  --destructive: #c94a40;
+
+  --border: #2f3845;
+  --input: #14181e;
+  --ring: #b8424b;
+
+  /* Glass & shell surfaces */
+  --glass-bg: rgba(23, 28, 35, 0.86);
+  --glass-border: rgba(216, 170, 82, 0.22);
+  --petal: #d9868e;
+
+  --shell-rail-bg: rgba(18, 22, 28, 0.94);
+  --shell-rail-border: rgba(216, 170, 82, 0.2);
+  --shell-topbar-bg: rgba(16, 19, 23, 0.9);
+  --shell-topbar-border: #2b3440;
+
+  --banner-surface: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--primary) 20%, #171c23) 0%,
+    color-mix(in srgb, var(--gold) 9%, #151a21) 64%,
+    color-mix(in srgb, var(--primary) 12%, #11151b) 100%
+  );
+  --banner-border: color-mix(in srgb, var(--gold) 42%, var(--border));
+  --banner-rail-line: color-mix(in srgb, var(--gold) 50%, transparent);
+  --banner-tail-cutout: var(--background);
+  --banner-tail-stroke: var(--gold);
+  --brand-sign-shadow: 0 8px 24px rgba(0, 0, 0, 0.58);
+
+  /* Dark-adapted sakura / tree backdrop tokens */
+  --bark-start: #231918;
+  --bark-mid: #342421;
+  --bark-end: #48322d;
+  --bark-ridge: rgba(243, 236, 224, 0.12);
+  --leaf-1: #297570;
+  --leaf-2: #1d5753;
+  --leaf-3: #579189;
+  --blossom-main: #c77b83;
+  --blossom-soft: #a36068;
+  --blossom-bright: #e3c89f;
+  --blossom-center: #b8424b;
+  --canopy-mist: rgba(216, 170, 82, 0.1);
+}
+
+@layer base {
+  .dark [data-slot="button"][data-variant="outline"],
+  .dark button[data-variant="outline"] {
+    background-color: var(--secondary);
+    border-color: #3d4858;
+    color: var(--foreground);
+  }
+
+  .dark [data-slot="button"][data-variant="outline"]:hover,
+  .dark button[data-variant="outline"]:hover {
+    background-color: var(--accent);
+    border-color: #526075;
+  }
+
+  .dark [data-slot="button"][data-variant="ghost"]:hover,
+  .dark button[data-variant="ghost"]:hover {
+    background-color: rgba(243, 236, 224, 0.08);
+  }
+
+  .dark [data-slot="input"],
+  .dark input:not([type="checkbox"]):not([type="radio"]),
+  .dark textarea,
+  .dark select {
+    background-color: var(--input);
+    border-color: #3a4452;
+  }
+
+  .dark [data-slot="input"]:focus-visible,
+  .dark input:focus-visible,
+  .dark textarea:focus-visible,
+  .dark select:focus-visible {
+    border-color: var(--gold);
+  }
+}
+
+@layer components {
+  .surface-glass {
+    background-color: var(--glass-bg);
+    border-color: var(--glass-border);
+  }
+
+  .shell-topbar {
+    background-color: var(--shell-topbar-bg);
+    border-color: var(--shell-topbar-border);
+  }
+
+  .war-banner-shell {
+    background: var(--banner-surface);
+    background-size: 100% 100dvh;
+    background-position: top center;
+    background-repeat: no-repeat;
+    border-color: var(--banner-border);
+  }
+
+  .war-banner-node-line {
+    background-color: var(--banner-rail-line);
+  }
+
+  .brand-billboard-lift {
+    filter: drop-shadow(var(--brand-sign-shadow));
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-shippori), "Hiragino Mincho ProN", Georgia, serif;
+}
+
+.font-brush {
+  font-family: var(--font-yuji), "Hiragino Mincho ProN", Georgia, serif;
+}
+
+.font-ui {
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+@keyframes slow-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(14px, -10px, 0);
+  }
+}
+
+@keyframes branch-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(1.1deg);
+  }
+}
+
+@keyframes petal-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.6;
+  }
+  85% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(85px, 110vh, 0) rotate(300deg);
+    opacity: 0;
+  }
+}
+
+.animate-slow-drift {
+  animation: slow-drift 22s ease-in-out infinite;
+}
+
+.animate-branch-sway {
+  transform-origin: top left;
+  animation: branch-sway 14s ease-in-out infinite;
+}
+
+.animate-petal {
+  animation: petal-fall linear infinite;
+}
+
+@keyframes souls-ash-drift {
+  0% {
+    opacity: 0;
+    transform: translate(0, 4px) scale(0.6);
+  }
+  20% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--ash-x, 14px), var(--ash-y, -26px)) scale(0.2);
+  }
+}
+
+.souls-ash-particle {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  animation: souls-ash-drift var(--ash-dur, 1.8s) linear infinite;
+  animation-delay: var(--ash-delay, 0s);
+}

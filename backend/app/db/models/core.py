@@ -2,14 +2,15 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime, timezone
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
 
-from typing import TYPE_CHECKING, Any
+if TYPE_CHECKING:
+    from app.db.models.scans import Scan
 
 
 def _utcnow() -> datetime:
@@ -18,9 +19,6 @@ def _utcnow() -> datetime:
 
 def _uuid_str() -> str:
     return str(uuid.uuid4())
-
-if TYPE_CHECKING:
-    from app.db.models.scans import Scan
 
 
 class User(Base):
@@ -33,8 +31,39 @@ class User(Base):
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
 
-    targets: Mapped[list[Target]] = relationship(back_populates="owner")
+    workspaces: Mapped[list[Workspace]] = relationship(
+        back_populates="owner",
+        cascade="all, delete-orphan",
+    )
     audit_logs: Mapped[list[AuditLog]] = relationship(back_populates="actor")
+
+
+class Workspace(Base):
+    __tablename__ = "workspaces"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid_str)
+    owner_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    name: Mapped[str] = mapped_column(String(128), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="active", index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=_utcnow,
+        onupdate=_utcnow,
+    )
+
+    owner: Mapped[User] = relationship(back_populates="workspaces")
+    target: Mapped[Target | None] = relationship(
+        back_populates="workspace",
+        uselist=False,
+        cascade="all, delete-orphan",
+    )
 
 
 class AuditLog(Base):
@@ -66,14 +95,19 @@ class Target(Base):
     __tablename__ = "targets"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid_str)
-    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    workspace_id: Mapped[str] = mapped_column(
+        ForeignKey("workspaces.id", ondelete="CASCADE"),
+        nullable=False,
+        unique=True,
+        index=True,
+    )
     name: Mapped[str] = mapped_column(String(128), nullable=False)
     base_url: Mapped[str] = mapped_column(String(512), nullable=False)
     environment: Mapped[str] = mapped_column(String(32), nullable=False, default="staging")
     is_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
 
-    owner: Mapped[User] = relationship(back_populates="targets")
+    workspace: Mapped[Workspace] = relationship(back_populates="target")
     scopes: Mapped[list[ScanScope]] = relationship(back_populates="target", cascade="all, delete-orphan")
     scans: Mapped[list["Scan"]] = relationship(back_populates="target")
 
@@ -89,3 +123,4 @@ class ScanScope(Base):
     max_requests: Mapped[int] = mapped_column(Integer, nullable=False, default=1000)
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     target: Mapped[Target] = relationship(back_populates="scopes")
+    
