@@ -4,7 +4,7 @@ from fastapi import APIRouter
 
 from app.api.schemas.common import HealthResponse
 
-from app.api.v1 import admin, auth, findings, reports, scans, targets
+from app.api.v1 import admin, auth, findings, reports, scans, workspaces
 
 api_router = APIRouter()
 
@@ -19,9 +19,9 @@ def health_check() -> HealthResponse:
 api_router.include_router(auth.router, prefix="/auth", tags=["Auth"])
 # api_router.include_router(users.router, prefix="/users", tags=["Users"])
 api_router.include_router(admin.router, prefix="/admin", tags=["Admin"])
-api_router.include_router(targets.router, prefix="/targets", tags=["Targets"])
 api_router.include_router(scans.router, prefix="/scans", tags=["Scans"])
 api_router.include_router(findings.router, prefix="/findings", tags=["Findings"])
+api_router.include_router(workspaces.router, prefix="/workspaces", tags=["Workspaces"])
 # api_router.include_router(integrations.router, prefix="/integrations", tags=["Integrations"])
 api_router.include_router(reports.router, prefix="/reports", tags=["Reports"])
 # api_router.include_router(webhooks.router, prefix="/webhooks", tags=["Webhooks"])
