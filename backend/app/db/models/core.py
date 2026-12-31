@@ -4,13 +4,16 @@ import uuid
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, JSON, String, Text
+from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, Integer, JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
 
 if TYPE_CHECKING:
     from app.db.models.scans import Scan
+
+# TODO: Add data migration step to transfer existing token revocation state
+# from Redis to PostgreSQL tables on deployment.
 
 
 def _utcnow() -> datetime:
@@ -105,7 +108,7 @@ class Workspace(Base):
 class AuditLog(Base):
     __tablename__ = "audit_logs"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid_str)
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     actor_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
     action: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
     resource_type: Mapped[str] = mapped_column(String(64), nullable=False)
@@ -145,7 +148,7 @@ class Target(Base):
 
     workspace: Mapped[Workspace] = relationship(back_populates="target")
     scopes: Mapped[list[ScanScope]] = relationship(back_populates="target", cascade="all, delete-orphan")
-    scans: Mapped[list["Scan"]] = relationship(back_populates="target")
+    scans: Mapped[list[Scan]] = relationship(back_populates="target")
 
 
 class ScanScope(Base):
@@ -158,6 +161,6 @@ class ScanScope(Base):
     allowed_methods: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=lambda: ["GET", "HEAD"])
     max_requests: Mapped[int] = mapped_column(Integer, nullable=False, default=1000)
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    # TODO: Add data migration step to transfer existing token revocation state
-    # from Redis to these new PostgreSQL tables on deployment.
+
     target: Mapped[Target] = relationship(back_populates="scopes")
+    

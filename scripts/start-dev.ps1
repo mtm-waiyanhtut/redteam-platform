@@ -1,7 +1,7 @@
 param(
     [switch]$WithCelery,
     [string]$WslDistro = "Ubuntu",
-    [string]$HostAddr = "127.0.0.1",
+    [string]$HostAddr = "localhost",
     [int]$Port = 8000
 )
 

@@ -5,11 +5,7 @@ import type {
   UserResponse,
 } from "./types";
 
-const BASE_URL = (
-  process.env.NEXT_PUBLIC_API_BASE_URL ??
-  process.env.NEXT_PUBLIC_API_URL ??
-  ""
-).replace(/\/+$/, "");
+const BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "").replace(/\/+$/, "");
 
 async function parseError(res: Response): Promise<string> {
   try {
