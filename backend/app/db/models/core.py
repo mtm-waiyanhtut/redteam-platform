@@ -4,13 +4,16 @@ import uuid
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, JSON, String, Text
+from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, Integer, JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
 
 if TYPE_CHECKING:
     from app.db.models.scans import Scan
+
+# TODO: Add data migration step to transfer existing token revocation state
+# from Redis to PostgreSQL tables on deployment.
 
 
 def _utcnow() -> datetime:
@@ -36,6 +39,42 @@ class User(Base):
         cascade="all, delete-orphan",
     )
     audit_logs: Mapped[list[AuditLog]] = relationship(back_populates="actor")
+
+
+class RevokedAccessToken(Base):
+    __tablename__ = "revoked_access_tokens"
+
+    jti: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str | None] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+    revoked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
+
+
+class RefreshToken(Base):
+    __tablename__ = "refresh_tokens"
+
+    jti: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
+
+
+class AuthRateLimit(Base):
+    __tablename__ = "auth_rate_limits"
+
+    bucket_key: Mapped[str] = mapped_column(String(255), primary_key=True)
+    window_start: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    count: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
 
 
 class Workspace(Base):
@@ -69,7 +108,7 @@ class Workspace(Base):
 class AuditLog(Base):
     __tablename__ = "audit_logs"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid_str)
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     actor_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
     action: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
     resource_type: Mapped[str] = mapped_column(String(64), nullable=False)
@@ -109,7 +148,7 @@ class Target(Base):
 
     workspace: Mapped[Workspace] = relationship(back_populates="target")
     scopes: Mapped[list[ScanScope]] = relationship(back_populates="target", cascade="all, delete-orphan")
-    scans: Mapped[list["Scan"]] = relationship(back_populates="target")
+    scans: Mapped[list[Scan]] = relationship(back_populates="target")
 
 
 class ScanScope(Base):
@@ -122,5 +161,6 @@ class ScanScope(Base):
     allowed_methods: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=lambda: ["GET", "HEAD"])
     max_requests: Mapped[int] = mapped_column(Integer, nullable=False, default=1000)
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
     target: Mapped[Target] = relationship(back_populates="scopes")
     

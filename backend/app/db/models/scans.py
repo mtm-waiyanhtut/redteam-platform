@@ -2,14 +2,15 @@ from __future__ import annotations
 
 import uuid
 from datetime import datetime, timezone
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, JSON, String, Text
+from sqlalchemy import BigInteger, Boolean, DateTime, Float, ForeignKey, Integer, JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
 
-from typing import TYPE_CHECKING, Any
+if TYPE_CHECKING:
+    from app.db.models.core import Target
 
 
 def _utcnow() -> datetime:
@@ -18,9 +19,6 @@ def _utcnow() -> datetime:
 
 def _uuid_str() -> str:
     return str(uuid.uuid4())
-
-if TYPE_CHECKING:
-    from app.db.models.core import Target
 
 
 class Scan(Base):
@@ -34,7 +32,7 @@ class Scan(Base):
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="pending", index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
 
-    target: Mapped["Target"] = relationship(back_populates="scans")
+    target: Mapped[Target] = relationship(back_populates="scans")
     jobs: Mapped[list[ScanJob]] = relationship(back_populates="scan", cascade="all, delete-orphan")
     findings: Mapped[list[Finding]] = relationship(back_populates="scan", cascade="all, delete-orphan")
     reports: Mapped[list[Report]] = relationship(back_populates="scan", cascade="all, delete-orphan")
@@ -43,7 +41,7 @@ class Scan(Base):
 class ScanJob(Base):
     __tablename__ = "scan_jobs"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid_str)
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     scan_id: Mapped[str] = mapped_column(ForeignKey("scans.id", ondelete="CASCADE"), nullable=False, index=True)
     celery_task_id: Mapped[str | None] = mapped_column(String(128), index=True)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="queued")
@@ -79,7 +77,7 @@ class Finding(Base):
 class FindingLocation(Base):
     __tablename__ = "locations"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid_str)
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     finding_id: Mapped[str] = mapped_column(ForeignKey("findings.id", ondelete="CASCADE"), nullable=False, index=True)
     url: Mapped[str | None] = mapped_column(String(1024))
     method: Mapped[str | None] = mapped_column(String(16))
@@ -93,7 +91,7 @@ class FindingLocation(Base):
 class FindingEvidence(Base):
     __tablename__ = "evidence"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid_str)
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     finding_id: Mapped[str] = mapped_column(ForeignKey("findings.id", ondelete="CASCADE"), nullable=False, index=True)
     kind: Mapped[str] = mapped_column(String(32), nullable=False)  # request, response, snippet, raw_json
     storage_path: Mapped[str | None] = mapped_column(String(1024))
@@ -106,7 +104,7 @@ class FindingEvidence(Base):
 class AIAnalysis(Base):
     __tablename__ = "ai_analyses"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid_str)
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     finding_id: Mapped[str] = mapped_column(ForeignKey("findings.id", ondelete="CASCADE"), nullable=False, index=True)
     provider: Mapped[str] = mapped_column(String(64), nullable=False)
     model: Mapped[str] = mapped_column(String(128), nullable=False)
@@ -128,3 +126,4 @@ class Report(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
 
     scan: Mapped[Scan] = relationship(back_populates="reports")
+    

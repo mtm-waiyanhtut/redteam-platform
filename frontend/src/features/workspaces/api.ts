@@ -1,5 +1,4 @@
 import { fetchWithRefresh } from "@/features/auth/api";
-import type { AuthResponse } from "@/features/auth/types";
 import type {
   WorkspaceCreateInput,
   WorkspaceResponse,
@@ -26,11 +25,9 @@ async function parseApiError(res: Response): Promise<string> {
 
 async function workspaceFetch<T>(
   path: string,
-  accessToken: string | null,
   init: RequestInit = {},
-  onTokens?: (tokens: AuthResponse) => void,
 ): Promise<T> {
-  const res = await fetchWithRefresh(path, accessToken, init, onTokens);
+  const res = await fetchWithRefresh(path, init);
   if (!res.ok) {
     throw new Error(await parseApiError(res));
   }
@@ -38,81 +35,53 @@ async function workspaceFetch<T>(
   return res.json() as Promise<T>;
 }
 
-export function listWorkspaces(
-  accessToken: string | null,
-  onTokens?: (tokens: AuthResponse) => void,
-): Promise<WorkspaceResponse[]> {
-  return workspaceFetch<WorkspaceResponse[]>(
-    "/api/v1/workspaces",
-    accessToken,
-    { method: "GET" },
-    onTokens,
-  );
+export function listWorkspaces(): Promise<WorkspaceResponse[]> {
+  return workspaceFetch<WorkspaceResponse[]>("/api/v1/workspaces", {
+    method: "GET",
+  });
 }
 
 export function createWorkspace(
   payload: WorkspaceCreateInput,
-  accessToken: string | null,
-  onTokens?: (tokens: AuthResponse) => void,
 ): Promise<WorkspaceResponse> {
-  return workspaceFetch<WorkspaceResponse>(
-    "/api/v1/workspaces",
-    accessToken,
-    { method: "POST", body: JSON.stringify(payload) },
-    onTokens,
-  );
+  return workspaceFetch<WorkspaceResponse>("/api/v1/workspaces", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }
 
 export function updateWorkspace(
   workspaceId: string,
   payload: WorkspaceUpdateInput,
-  accessToken: string | null,
-  onTokens?: (tokens: AuthResponse) => void,
 ): Promise<WorkspaceResponse> {
   return workspaceFetch<WorkspaceResponse>(
     `/api/v1/workspaces/${encodeURIComponent(workspaceId)}`,
-    accessToken,
     { method: "PATCH", body: JSON.stringify(payload) },
-    onTokens,
   );
 }
 
 export function upsertWorkspaceTarget(
   workspaceId: string,
   payload: WorkspaceTargetInput,
-  accessToken: string | null,
-  onTokens?: (tokens: AuthResponse) => void,
 ): Promise<WorkspaceResponse> {
   return workspaceFetch<WorkspaceResponse>(
     `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/target`,
-    accessToken,
     { method: "PUT", body: JSON.stringify(payload) },
-    onTokens,
   );
 }
 
 export function verifyWorkspaceTarget(
   workspaceId: string,
-  accessToken: string | null,
-  onTokens?: (tokens: AuthResponse) => void,
 ): Promise<WorkspaceResponse> {
   return workspaceFetch<WorkspaceResponse>(
     `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/verify`,
-    accessToken,
     { method: "POST" },
-    onTokens,
   );
 }
 
-export function deleteWorkspace(
-  workspaceId: string,
-  accessToken: string | null,
-  onTokens?: (tokens: AuthResponse) => void,
-): Promise<void> {
+export function deleteWorkspace(workspaceId: string): Promise<void> {
   return workspaceFetch<void>(
     `/api/v1/workspaces/${encodeURIComponent(workspaceId)}`,
-    accessToken,
     { method: "DELETE" },
-    onTokens,
   );
 }

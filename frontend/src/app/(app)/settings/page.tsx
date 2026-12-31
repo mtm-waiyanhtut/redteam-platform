@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   Card,
@@ -9,12 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  fetchWithRefresh,
-  getStoredAccessToken,
-  storeAuthTokens,
-} from "@/features/auth/api";
-import type { AuthResponse } from "@/features/auth/types";
+import { fetchWithRefresh } from "@/features/auth/api";
 
 interface CurrentUser {
   id?: string;
@@ -26,21 +21,13 @@ export default function SettingsPage() {
   const [user, setUser] = useState<CurrentUser | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const handleTokens = useCallback((tokens: AuthResponse) => {
-    storeAuthTokens(tokens);
-  }, []);
-
   useEffect(() => {
     let cancelled = false;
     async function loadMe() {
       try {
-        const token = getStoredAccessToken();
-        const res = await fetchWithRefresh(
-          "/api/v1/auth/me",
-          token,
-          { method: "GET" },
-          handleTokens,
-        );
+        const res = await fetchWithRefresh("/api/v1/auth/me", {
+          method: "GET",
+        });
         if (!res.ok) return;
         const data = (await res.json()) as CurrentUser;
         if (!cancelled) setUser(data);
@@ -58,7 +45,7 @@ export default function SettingsPage() {
     return () => {
       cancelled = true;
     };
-  }, [handleTokens]);
+  }, []);
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-6 py-8">

@@ -7,10 +7,9 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/shared/components/PasswordInput";
 import { loginSchema } from "../schemas";
-import { ACCESS_TOKEN_KEY, loginRequest, storeAuthTokens } from "../api";
-
-export { ACCESS_TOKEN_KEY };
+import { loginRequest } from "../api";
 
 export function LoginForm() {
   const router = useRouter();
@@ -20,9 +19,7 @@ export function LoginForm() {
 
   const mutation = useMutation({
     mutationFn: loginRequest,
-    onSuccess: (data) => {
-      storeAuthTokens(data);
-
+    onSuccess: () => {
       const params = new URLSearchParams(window.location.search);
       const next = params.get("next");
       const safeTarget =
@@ -68,14 +65,12 @@ export function LoginForm() {
 
       <div className="space-y-1.5">
         <Label htmlFor="login-password">Password</Label>
-        <Input
+        <PasswordInput
           id="login-password"
-          type="password"
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="••••••••"
-          className="rounded-xl"
         />
       </div>
 

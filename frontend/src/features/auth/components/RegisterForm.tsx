@@ -7,6 +7,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PasswordInput } from "@/shared/components/PasswordInput";
 import { registerSchema } from "../schemas";
 import { registerRequest } from "../api";
 
@@ -66,27 +67,23 @@ export function RegisterForm() {
 
       <div className="space-y-1.5">
         <Label htmlFor="register-password">Password</Label>
-        <Input
+        <PasswordInput
           id="register-password"
-          type="password"
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="At least 8 characters"
-          className="rounded-xl"
         />
       </div>
 
       <div className="space-y-1.5">
         <Label htmlFor="register-confirm">Confirm password</Label>
-        <Input
+        <PasswordInput
           id="register-confirm"
-          type="password"
           autoComplete="new-password"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
           placeholder="Repeat password"
-          className="rounded-xl"
         />
       </div>
 

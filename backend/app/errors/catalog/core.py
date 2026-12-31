@@ -61,3 +61,13 @@ UNHANDLED_SPEC = ErrorSpec(
     message="An unexpected internal error occurred.",
     doc_slug="core/internal-error",
 )
+
+RATE_LIMIT_SPEC = ErrorSpec(
+    code="CORE_RATE_LIMITED",
+    http_status=429,
+    category="rate_limit",
+    source="app",
+    retryable=True,
+    message="Too many requests. Try again shortly.",
+    doc_slug="core/rate-limited",
+)

@@ -1,8 +1,7 @@
 export type { LoginInput, RegisterInput } from "./schemas";
 
 export interface AuthResponse {
-  access_token: string;
-  refresh_token?: string;
+  access_token?: string;
   token_type?: string;
   expires_in?: number;
   refresh_expires_in?: number;

@@ -1,8 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { getStoredAccessToken, storeAuthTokens } from "@/features/auth/api";
-import type { AuthResponse } from "@/features/auth/types";
 import {
   listWorkspaces,
   verifyWorkspaceTarget,
@@ -15,10 +13,6 @@ export function useWorkspaceSession(workspaceId: string | null) {
   const [verifying, setVerifying] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleTokens = useCallback((tokens: AuthResponse) => {
-    storeAuthTokens(tokens);
-  }, []);
-
   const refresh = useCallback(async () => {
     if (!workspaceId) {
       setWorkspace(null);
@@ -30,8 +24,7 @@ export function useWorkspaceSession(workspaceId: string | null) {
     setLoading(true);
     setError(null);
     try {
-      const token = getStoredAccessToken();
-      const items = await listWorkspaces(token, handleTokens);
+      const items = await listWorkspaces();
       const found = items.find((item) => item.id === workspaceId) ?? null;
       setWorkspace(found);
       if (!found) setError("Workspace not found.");
@@ -42,7 +35,7 @@ export function useWorkspaceSession(workspaceId: string | null) {
     } finally {
       setLoading(false);
     }
-  }, [workspaceId, handleTokens]);
+  }, [workspaceId]);
 
   useEffect(() => {
     void refresh();
@@ -53,19 +46,14 @@ export function useWorkspaceSession(workspaceId: string | null) {
     setVerifying(true);
     setError(null);
     try {
-      const token = getStoredAccessToken();
-      const updated = await verifyWorkspaceTarget(
-        workspace.id,
-        token,
-        handleTokens,
-      );
+      const updated = await verifyWorkspaceTarget(workspace.id);
       setWorkspace(updated);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to verify target.");
     } finally {
       setVerifying(false);
     }
-  }, [workspace, handleTokens]);
+  }, [workspace]);
 
   return { workspace, loading, verifying, error, refresh, verifyTarget };
 }
