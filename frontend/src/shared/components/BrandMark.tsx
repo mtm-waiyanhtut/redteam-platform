@@ -10,7 +10,7 @@ export function BrandMark({
   return (
     <div
       className={`inline-flex items-center select-none ${
-        compact ? "gap-2" : "gap-3"
+        compact ? "gap-2.5" : "gap-3.5"
       }`}
     >
       {/* Japanese vermilion seal */}
@@ -20,7 +20,7 @@ export function BrandMark({
           relative inline-flex shrink-0 items-center justify-center
           bg-[#b83b35] text-[#fff8ed]
           font-brush leading-none
-          ${compact || iconOnly ? "h-7 w-7 text-[15px]" : "h-9 w-9 text-[19px]"}
+          ${compact || iconOnly ? "h-8 w-8 text-[17px]" : "h-10 w-10 text-[21px]"}
         `}
       >
         紅{/* Subtle inner seal detail */}
@@ -36,8 +36,8 @@ export function BrandMark({
               leading-none text-foreground
               ${
                 compact
-                  ? "text-[12px] tracking-[0.22em]"
-                  : "text-[14px] tracking-[0.28em]"
+                  ? "text-[13px] tracking-[0.22em]"
+                  : "text-[16px] tracking-[0.28em]"
               }
             `}
           >
@@ -48,7 +48,7 @@ export function BrandMark({
             className={`
               mt-1 font-sans font-medium
               tracking-[0.24em] text-muted-foreground
-              ${compact ? "text-[7px]" : "text-[8px]"}
+              ${compact ? "text-[8px]" : "text-[9px]"}
             `}
           >
             - PLATFORM -

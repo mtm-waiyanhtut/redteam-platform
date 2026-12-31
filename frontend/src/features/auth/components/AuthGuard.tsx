@@ -2,14 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  clearAuthTokens,
-  fetchWithRefresh,
-  getStoredAccessToken,
-  getStoredRefreshToken,
-  refreshOnce,
-  storeAuthTokens,
-} from "@/features/auth/api";
+import { fetchWithRefresh } from "@/features/auth/api";
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -19,42 +12,22 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     let cancelled = false;
 
     const redirectToLogin = () => {
-      clearAuthTokens();
       if (!cancelled) {
         router.replace(`/login?next=${encodeURIComponent(pathname)}`);
       }
     };
 
     async function verifySession() {
-      let token = getStoredAccessToken();
-
-      if (!token) {
-        try {
-          const rotated = await refreshOnce(getStoredRefreshToken());
-          token = rotated.access_token;
-        } catch {
-          redirectToLogin();
-          return;
-        }
-      }
-
       try {
-        const res = await fetchWithRefresh(
-          "/api/v1/auth/me",
-          token,
-          { method: "GET" },
-          (rotated) => {
-            storeAuthTokens(rotated);
-          },
-        );
+        const res = await fetchWithRefresh("/api/v1/auth/me", {
+          method: "GET",
+        });
 
         if (res.status === 401 || res.status === 403) {
           redirectToLogin();
         }
       } catch {
-        if (!getStoredAccessToken()) {
-          redirectToLogin();
-        }
+        redirectToLogin();
       }
     }
 

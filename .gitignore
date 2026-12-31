@@ -8,6 +8,7 @@ venv/
 .venv/
 env/
 .env
+!.env.example
 *.egg-info/
 dist/
 build/
@@ -42,7 +43,9 @@ frontend/npm-debug.log*
 frontend/yarn-debug.log*
 frontend/yarn-error.log*
 frontend/.pnpm-debug.log*
-frontend/.env*
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
 frontend/.vercel
 frontend/*.tsbuildinfo
 frontend/next-env.d.ts
@@ -52,5 +55,4 @@ frontend/next-env.d.ts
 .idea/
 .DS_Store
 Thumbs.db
-
-.kilo
+.kilo/

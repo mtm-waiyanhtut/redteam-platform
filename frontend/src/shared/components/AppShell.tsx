@@ -9,7 +9,7 @@ import {
   PRIMARY_NAV,
   type WorkspaceStageKey,
 } from "@/config/navigation";
-import { clearAuthTokens } from "@/features/auth/api";
+import { logoutRequest } from "@/features/auth/api";
 import { BrandBillboard } from "@/shared/components/BrandBillboard";
 import {
   ContextTopbar,
@@ -78,9 +78,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const { workspace } = useWorkspaceSession(activeWorkspaceId);
 
-  function handleLogout() {
-    clearAuthTokens();
-    router.replace("/login");
+  async function handleLogout() {
+    try {
+      await logoutRequest();
+    } finally {
+      router.replace("/login");
+    }
   }
 
   const topbarMeta = useMemo<TopbarMeta>(() => {

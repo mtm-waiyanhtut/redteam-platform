@@ -7,8 +7,6 @@ import { EyeOff, Plus, Search } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { getStoredAccessToken, storeAuthTokens } from "@/features/auth/api";
-import type { AuthResponse } from "@/features/auth/types";
 import {
   createWorkspace,
   deleteWorkspace,
@@ -45,16 +43,11 @@ export default function WorkspacesPage() {
   const [hideArchived, setHideArchived] = useState(true);
   const [filter, setFilter] = useState<StatusFilter>("all");
 
-  const handleTokens = useCallback((tokens: AuthResponse) => {
-    storeAuthTokens(tokens);
-  }, []);
-
   const refreshList = useCallback(async () => {
     setError(null);
     setLoading(true);
     try {
-      const token = getStoredAccessToken();
-      const data = await listWorkspaces(token, handleTokens);
+      const data = await listWorkspaces();
       setWorkspaces(data);
     } catch (err) {
       setError(
@@ -63,7 +56,7 @@ export default function WorkspacesPage() {
     } finally {
       setLoading(false);
     }
-  }, [handleTokens]);
+  }, []);
 
   useEffect(() => {
     void refreshList();
@@ -112,8 +105,7 @@ export default function WorkspacesPage() {
     setCreating(true);
     setError(null);
     try {
-      const token = getStoredAccessToken();
-      const created = await createWorkspace(payload, token, handleTokens);
+      const created = await createWorkspace(payload);
       setWorkspaces((prev) => [
         created,
         ...prev.filter((w) => w.id !== created.id),
@@ -134,13 +126,7 @@ export default function WorkspacesPage() {
     setBusyId(workspaceId);
     setError(null);
     try {
-      const token = getStoredAccessToken();
-      const updated = await upsertWorkspaceTarget(
-        workspaceId,
-        payload,
-        token,
-        handleTokens,
-      );
+      const updated = await upsertWorkspaceTarget(workspaceId, payload);
       setWorkspaces((prev) =>
         prev.map((w) => (w.id === workspaceId ? updated : w)),
       );
@@ -157,12 +143,7 @@ export default function WorkspacesPage() {
     setBusyId(workspaceId);
     setError(null);
     try {
-      const token = getStoredAccessToken();
-      const updated = await verifyWorkspaceTarget(
-        workspaceId,
-        token,
-        handleTokens,
-      );
+      const updated = await verifyWorkspaceTarget(workspaceId);
       setWorkspaces((prev) =>
         prev.map((w) => (w.id === workspaceId ? updated : w)),
       );
@@ -180,13 +161,7 @@ export default function WorkspacesPage() {
     setBusyId(ws.id);
     setError(null);
     try {
-      const token = getStoredAccessToken();
-      const updated = await updateWorkspace(
-        ws.id,
-        { status: nextStatus },
-        token,
-        handleTokens,
-      );
+      const updated = await updateWorkspace(ws.id, { status: nextStatus });
       setWorkspaces((prev) => prev.map((w) => (w.id === ws.id ? updated : w)));
     } catch (err) {
       setError(
@@ -206,8 +181,7 @@ export default function WorkspacesPage() {
     setBusyId(workspaceId);
     setError(null);
     try {
-      const token = getStoredAccessToken();
-      await deleteWorkspace(workspaceId, token, handleTokens);
+      await deleteWorkspace(workspaceId);
       setWorkspaces((prev) => prev.filter((w) => w.id !== workspaceId));
       setDeleteTarget(null);
     } catch (err) {

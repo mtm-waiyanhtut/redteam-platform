@@ -2,18 +2,29 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { getStoredAccessToken } from "@/features/auth/api";
+import { fetchWithRefresh } from "@/features/auth/api";
 
 export default function Home() {
   const router = useRouter();
 
   useEffect(() => {
     let cancelled = false;
-    const token = getStoredAccessToken();
 
-    if (!cancelled) {
-      router.replace(token ? "/workspaces" : "/login");
+    async function resolveEntryRoute() {
+      try {
+        const res = await fetchWithRefresh("/api/v1/auth/me", {
+          method: "GET",
+        });
+        if (cancelled) return;
+        router.replace(res.ok ? "/workspaces" : "/login");
+      } catch {
+        if (!cancelled) {
+          router.replace("/login");
+        }
+      }
     }
+
+    void resolveEntryRoute();
 
     return () => {
       cancelled = true;

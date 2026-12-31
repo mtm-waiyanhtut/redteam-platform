@@ -38,6 +38,42 @@ class User(Base):
     audit_logs: Mapped[list[AuditLog]] = relationship(back_populates="actor")
 
 
+class RevokedAccessToken(Base):
+    __tablename__ = "revoked_access_tokens"
+
+    jti: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str | None] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+    revoked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
+
+
+class RefreshToken(Base):
+    __tablename__ = "refresh_tokens"
+
+    jti: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
+
+
+class AuthRateLimit(Base):
+    __tablename__ = "auth_rate_limits"
+
+    bucket_key: Mapped[str] = mapped_column(String(255), primary_key=True)
+    window_start: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    count: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+
+
 class Workspace(Base):
     __tablename__ = "workspaces"
 
@@ -122,5 +158,6 @@ class ScanScope(Base):
     allowed_methods: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=lambda: ["GET", "HEAD"])
     max_requests: Mapped[int] = mapped_column(Integer, nullable=False, default=1000)
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # TODO: Add data migration step to transfer existing token revocation state
+    # from Redis to these new PostgreSQL tables on deployment.
     target: Mapped[Target] = relationship(back_populates="scopes")
-    
